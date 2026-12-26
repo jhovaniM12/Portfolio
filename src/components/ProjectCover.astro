@@ -1,0 +1,53 @@
+---
+import { Image } from "astro:assets";
+import type { Project } from "../data/projects";
+import type { Locale } from "../i18n/translations";
+
+interface Props { project: Project; locale: Locale; detail?: boolean }
+const { project: p, locale, detail } = Astro.props;
+---
+<div class="cover" data-project={p.slug}>
+  {p.image ? (
+    <Image src={p.image} alt={detail ? p.title[locale] : ""} loading={detail ? "eager" : "lazy"} widths={[640, 1200, 1900]} sizes={detail ? "100vw" : "(max-width: 900px) 100vw, 680px"} />
+  ) : (
+    <svg viewBox="0 0 360 160" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      {p.slug === "portfolio-3d" ? (
+        Array.from({length: 24}, (_, i) => <ellipse cx="180" cy="80" rx="99" ry="34" transform={`rotate(${i*6-69} 180 80) scale(1 .72) translate(0 31)`} opacity={.28+i*.03}/>)
+      ) : p.slug === "app-finanzas" ? (
+        <>
+          {[34,56,41,72,62,93].map((height,i) => <rect x={88+i*32} y={134-height} width="21" height={height} rx="5" fill="currentColor" opacity={.12+i*.06}/>)}
+          <path d="M84 90 L130 60 L161 72 L201 38 L226 46 L273 18 M253 18 H273 V38" stroke-width="4"/>
+        </>
+      ) : (
+        <>
+          <path d="M180 50V28 M110 80v24 M250 80v24" stroke-width="7"/>
+          <circle cx="180" cy="25" r="6" fill="currentColor"/>
+          <rect x="120" y="49" width="120" height="84" rx="30" fill="#0d1b2e" stroke-width="4"/>
+          <path d="M153 78v11 M207 78v11 M166 105q14 14 28 0" stroke-width="7"/>
+          <path d="M85 31v24 M73 43h24 M275 97v20 M265 107h20" stroke-width="4"/>
+        </>
+      )}
+    </svg>
+  )}
+</div>
+<style>
+  .cover {
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 50% 48%,hsl(var(--hue) 65% 32% / .67),transparent 78%),#0a1628;
+    color:hsl(var(--hue) 84% 76%);
+  }
+  img,svg { grid-area:1/1; width:100%; transition:transform .6s var(--ease) }
+  img { mix-blend-mode:lighten }
+  [data-project="gestion360pro"] img {
+    width:90%;
+    border-radius:9px;
+    box-shadow:0 15px 36px #0005;
+    mix-blend-mode:normal;
+  }
+  svg { height:180px; padding:18px; filter:drop-shadow(0 0 12px currentColor) }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    :global(.project-card:hover) :is(img,svg) { transform:scale(1.03) }
+  }
+</style>

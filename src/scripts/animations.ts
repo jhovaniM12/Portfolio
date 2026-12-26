@@ -1,8 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Flip } from "gsap/Flip";
 
-gsap.registerPlugin(ScrollTrigger, Flip);
+gsap.registerPlugin(ScrollTrigger);
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -137,52 +136,11 @@ function cursorGlow(signal: AbortSignal) {
   activeCleanups.push(() => glow.remove());
 }
 
-function stars(signal: AbortSignal) {
-  const canvas = document.querySelector<HTMLCanvasElement>(".stars");
-  const ctx = canvas?.getContext("2d");
-  if (!canvas || !ctx) return;
-  let w = 0, h = 0, running = false, raf = 0;
-  type Star = { x: number; y: number; r: number; a: number; s: number; p: number };
-  let list: Star[] = [];
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas.clientWidth; h = canvas.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(120, (w * h) / 14000));
-    list = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.3, a: Math.random() * 0.6 + 0.2, s: Math.random() * 0.02 + 0.005, p: Math.random() * 6.28 }));
-  };
-  const draw = (t: number) => {
-    ctx.clearRect(0, 0, w, h);
-    for (const s of list) {
-      const tw = reduced ? 1 : 0.55 + 0.45 * Math.sin(t * s.s + s.p);
-      ctx.globalAlpha = s.a * tw;
-      ctx.fillStyle = "#cfe8f3";
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
-      if (!reduced) { s.y -= s.s * 3; if (s.y < -2) { s.y = h + 2; s.x = Math.random() * w; } }
-    }
-    if (running && !reduced) raf = requestAnimationFrame(draw);
-  };
-  resize();
-  window.addEventListener("resize", resize, { signal });
-  if (reduced) { draw(0); return; }
-  const io = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(draw); }
-    else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
-  });
-  io.observe(canvas);
-  activeCleanups.push(() => {
-    running = false;
-    cancelAnimationFrame(raf);
-    io.disconnect();
-  });
-}
-
 function projectFilters(signal: AbortSignal) {
   const group = document.querySelector<HTMLElement>(".project-filters");
   const pill = group?.querySelector<HTMLElement>(".filter-pill");
   const buttons = [...(group?.querySelectorAll<HTMLButtonElement>(".pfilter") ?? [])];
-  const cards = [...document.querySelectorAll<HTMLElement>(".project-card")];
+  const groups = document.querySelectorAll<HTMLElement>(".project-group");
   if (!group || !pill) return;
   const movePill = (btn: HTMLElement) => { pill.style.width = `${btn.offsetWidth}px`; pill.style.transform = `translateX(${btn.offsetLeft}px)`; };
   const active = () => buttons.find((b) => b.classList.contains("is-active")) ?? buttons[0];
@@ -192,15 +150,13 @@ function projectFilters(signal: AbortSignal) {
     const filter = btn.dataset.pfilter;
     buttons.forEach((b) => { b.classList.toggle("is-active", b === btn); b.setAttribute("aria-pressed", String(b === btn)); });
     movePill(btn);
-    const state = Flip.getState(cards);
-    cards.forEach((c) => c.toggleAttribute("hidden", filter !== "all" && c.dataset.type !== filter));
-    if (reduced) return;
-    Flip.from(state, {
-      duration: 0.7, ease: "power3.inOut", scale: true, nested: true,
-      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, delay: 0.2, clearProps: "opacity,scale" }),
-      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.9, duration: 0.3 }),
+    groups.forEach((group) => {
+      group.hidden = filter !== "all" && group.dataset.type !== filter;
+      if (!group.hidden && !reduced) {
+        group.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 350, easing: "ease-out" });
+      }
     });
-  }));
+  }, { signal }));
 }
 
 export function initAnimations(options: { skipIntro?: boolean } = {}) {
@@ -219,6 +175,5 @@ export function initAnimations(options: { skipIntro?: boolean } = {}) {
   tilt();
   magnetic();
   cursorGlow(controller.signal);
-  stars(controller.signal);
   ScrollTrigger.refresh();
 }

@@ -1,4 +1,5 @@
 ---
+import Starfield from "./Starfield.astro";
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 import { getRelativeLocaleUrl } from "astro:i18n";
@@ -37,6 +38,7 @@ const enUrl = getRelativeLocaleUrl("en", "");
     <ClientRouter />
   </head>
   <body>
+    <Starfield />
     <a class="skip-link" href="#contenido">{meta.skipLink}</a>
     <Nav locale={locale} />
     <Hero locale={locale} />
@@ -106,9 +108,6 @@ const enUrl = getRelativeLocaleUrl("en", "");
           document.querySelectorAll<HTMLElement>('.stack-row').forEach((row) => { row.toggleAttribute('hidden', filter !== 'all' && row.dataset.category !== filter); });
         }, { signal }));
 
-        const area = document.querySelector<HTMLTextAreaElement>('#f-mensaje');
-        const counter = document.querySelector<HTMLElement>('.counter');
-        area?.addEventListener('input', () => { if (counter) counter.textContent = `${area.value.length} / ${area.maxLength}`; }, { signal });
       }
 
       document.addEventListener('astro:before-swap', () => {

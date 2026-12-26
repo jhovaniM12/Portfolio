@@ -15,7 +15,23 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'private-resumes',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const path = decodeURIComponent((req.url ?? '').split('?')[0]);
+            if (/[/\\]src[/\\]CV[^/]*\.pdf$/i.test(path)) {
+              res.statusCode = 404;
+              res.end();
+              return;
+            }
+            next();
+          });
+        },
+      },
+    ]
   },
 
   integrations: [react()]

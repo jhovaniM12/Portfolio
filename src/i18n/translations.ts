@@ -1,3 +1,5 @@
+import { skills } from "../data/site";
+
 export type Locale = "es" | "en";
 
 export const locales: Locale[] = ["es", "en"];
@@ -38,24 +40,21 @@ export const translations = {
       lead: "Desarrollo productos digitales sólidos, desde interfaces frontend hasta servicios backend, APIs y arquitectura cloud.",
       ctaProjects: "Ver proyectos",
       ctaContact: "Contacto",
-      ctaCv: "Descargar CV",
-      cvPending: "CV próximamente",
       portraitAlt: "Retrato de Jhovani Moreno",
       builtWith: "Construyo con",
       socialAria: "Redes sociales",
-      githubPending: "GitHub · enlace pendiente",
-      linkedinPending: "LinkedIn · enlace pendiente",
+      email: "Correo",
       scrollAria: "Bajar",
     },
     about: {
       label: "01 · Sobre mí",
       title: "Software con criterio técnico y foco en el usuario.",
       lead: "Desarrollo interfaces frontend, servicios backend y APIs para plataformas SaaS, con infraestructura en la nube y automatización de procesos.",
-      body: "Me enfoco en resolver problemas reales, diseñar arquitecturas mantenibles y cuidar tanto la calidad técnica como la experiencia de usuario.",
+      body: "En Trulab pasé de automatizar gastos de viaje a diseñar plataformas de inversión. En TXEN integré pagos y mensajería de WhatsApp en aplicaciones empresariales. Estudio Ingeniería Informática en la Universidad Autónoma de Occidente.",
       stats: [
         { count: 3, suffix: "+", label: "Años construyendo" },
         { count: 6, suffix: "", label: "Proyectos destacados" },
-        { count: 16, suffix: "", label: "Tecnologías" },
+        { count: skills.reduce((sum, group) => sum + group.items.length, 0), suffix: "", label: "Tecnologías" },
       ],
       principles: [
         { num: "01", label: "Frontend" },
@@ -73,6 +72,8 @@ export const translations = {
         frontend: "Frontend",
         backend: "Backend",
         cloud: "Cloud & DevOps",
+        ai: "Desarrollo con IA",
+        tools: "Diseño y herramientas",
         databases: "Bases de datos",
       },
     },
@@ -80,6 +81,11 @@ export const translations = {
       label: "03 · Proyectos",
       titleLine1: "Trabajo para empresas",
       titleLine2: "y proyectos propios.",
+      groups: { empresa: "Proyectos empresariales", personal: "Proyectos personales" },
+      view: "Ver proyecto completo",
+      back: "Volver a proyectos",
+      tech: "Tecnologías",
+      enlarge: "Ampliar captura",
       filterAria: "Filtrar proyectos",
       filters: [
         ["all", "Todos"],
@@ -96,52 +102,70 @@ export const translations = {
     },
     certificates: {
       label: "04 · Formación",
-      title: "Certificaciones y formación",
-      credentialPrefix: "credential",
-      soon: "Información disponible próximamente",
-      viewCredential: "Ver credencial",
-      items: ["Certificación técnica", "Formación especializada", "Aprendizaje continuo"],
+      title: "Formación académica",
+      education: [
+        {
+          period: "Oct 2023 – Dic 2027 (previsto)",
+          title: "Ingeniería Informática",
+          icon: "uao",
+          status: "En curso",
+          school: "Universidad Autónoma de Occidente"
+        },
+        {
+          period: "Feb 2019 – Dic 2020",
+          title: "Auxiliar en sistemas informáticos",
+          icon: "polisuperior",
+          status: "Finalizado",
+          school: "Institución Polisuperior"
+        }
+      ],
+      credentials: "Certificaciones",
+      view: "Ver credencial",
+      original: "Abrir certificado original",
+      copy: "Copiar ID",
+      copied: "ID copiado",
+      manual: "Selecciona y copia el ID manualmente.",
+      close: "Cerrar",
+      id: "ID de credencial",
     },
     experience: {
       label: "05 · Experiencia",
       title: "Experiencia profesional",
       items: [
         {
-          period: "Actualidad",
-          title: "Software Engineer · Full Stack Developer",
-          description: "Frontend, backend, integraciones entre sistemas, desarrollo SaaS e infraestructura cloud.",
+          period: "Nov 2025 – Nov 2026",
+          title: "Desarrollador Full Stack · TXEN",
+          description: "Desarrollé plataformas SaaS para gestionar facturación, cartera y pagos de varias empresas. Integré pasarelas de pago y chatbots de WhatsApp con IA. Trabajé con Next.js, Node.js, FastAPI y PostgreSQL, y participé en despliegues con AWS y SST v3."
         },
         {
-          period: "Aprendizaje continuo",
-          title: "Construcción de productos digitales",
-          description: "Exploración constante de nuevas herramientas, patrones de arquitectura y mejores prácticas de desarrollo.",
+          period: "Dic 2023 – Nov 2025",
+          title: "Desarrollador Frontend · Trulab",
+          description: "Diseñé y desarrollé ELEVARA para que empresas y fondos siguieran sus procesos de inversión. También construí una plataforma de ruedas de negocio con notificaciones de Firebase e integré WhatsApp para que los vendedores de Tredi editaran su catálogo."
         },
-      ],
+        {
+          period: "Sep 2022 – Dic 2023",
+          title: "Auxiliar de TIC · Trulab",
+          description: "Automaticé las solicitudes de gastos de viaje con Google Apps Script y creé una aplicación en AppSheet para registrar soportes y controlar reintegros. También administré una plataforma de capacitación en WordPress."
+        },
+        {
+          period: "Ago 2021 – Sep 2022",
+          title: "Auxiliar administrativo · Trulab"
+        },
+        {
+          period: "Sep 2020 – Mar 2021",
+          title: "Auxiliar de nóminas · Proservis"
+        }
+      ]
     },
     contact: {
-      label: "06 · Contacto",
-      titleBefore: "¿Tienes un proyecto ",
-      titleEm: "en mente?",
-      lead: "El canal directo de contacto estará disponible próximamente.",
-      emailPending: "Correo pendiente",
+      question: "¿Tienes un proyecto o una vacante en mente?",
+      invitation: "Hablemos.",
+      lead: "Cuéntame qué quieres construir o qué perfil buscas para tu equipo.",
+      write: "Escríbeme",
+      bio: "Desarrollador Full Stack. Creo plataformas SaaS e integro pagos y mensajería con React, Node.js y AWS.",
+      navigation: "Navegación",
+      contact: "Contacto",
       backToTop: "Volver arriba",
-      formTitle: "Envíame un mensaje",
-      formSubtitle: "Respondo normalmente en 24–48 h.",
-      formBadge: "Próximamente",
-      nameLabel: "Nombre",
-      emailLabel: "Correo electrónico",
-      topicGroupAria: "Tipo de proyecto",
-      topicLabel: "Tipo de proyecto",
-      topics: [
-        { value: "web", label: "Web / SaaS" },
-        { value: "api", label: "Backend y APIs" },
-        { value: "cloud", label: "Cloud" },
-        { value: "otro", label: "Otro" },
-      ],
-      messageLabel: "Cuéntame sobre tu proyecto",
-      submitPending: "Formulario pendiente",
-      formStatus: "Formulario desactivado hasta configurar un destino de envío.",
-      footerLocation: "Cali, Colombia · Diseñado con intención.",
     },
   },
   en: {
@@ -179,24 +203,21 @@ export const translations = {
       lead: "I build reliable digital products, from frontend interfaces to backend services, APIs, and cloud architecture.",
       ctaProjects: "View projects",
       ctaContact: "Contact",
-      ctaCv: "Download CV",
-      cvPending: "CV coming soon",
       portraitAlt: "Portrait of Jhovani Moreno",
       builtWith: "Built with",
       socialAria: "Social links",
-      githubPending: "GitHub · link coming soon",
-      linkedinPending: "LinkedIn · link coming soon",
+      email: "Email",
       scrollAria: "Scroll down",
     },
     about: {
       label: "01 · About",
       title: "Software built with technical rigor and user focus.",
       lead: "I build frontend interfaces, backend services, and APIs for SaaS platforms, backed by cloud infrastructure and process automation.",
-      body: "I focus on solving real problems, designing maintainable architectures, and caring equally about technical quality and user experience.",
+      body: "At Trulab, I went from automating travel expenses to designing investment platforms. At TXEN, I integrated payments and WhatsApp messaging into business applications. I study Computer Engineering at Universidad Autónoma de Occidente.",
       stats: [
         { count: 3, suffix: "+", label: "Years building" },
         { count: 6, suffix: "", label: "Featured projects" },
-        { count: 16, suffix: "", label: "Technologies" },
+        { count: skills.reduce((sum, group) => sum + group.items.length, 0), suffix: "", label: "Technologies" },
       ],
       principles: [
         { num: "01", label: "Frontend" },
@@ -214,6 +235,8 @@ export const translations = {
         frontend: "Frontend",
         backend: "Backend",
         cloud: "Cloud & DevOps",
+        ai: "AI development tools",
+        tools: "Design & tools",
         databases: "Databases",
       },
     },
@@ -221,6 +244,11 @@ export const translations = {
       label: "03 · Projects",
       titleLine1: "Company work",
       titleLine2: "& personal projects.",
+      groups: { empresa: "Company projects", personal: "Personal projects" },
+      view: "View full project",
+      back: "Back to projects",
+      tech: "Technologies",
+      enlarge: "Enlarge screenshot",
       filterAria: "Filter projects",
       filters: [
         ["all", "All"],
@@ -237,52 +265,70 @@ export const translations = {
     },
     certificates: {
       label: "04 · Education",
-      title: "Certifications & training",
-      credentialPrefix: "credential",
-      soon: "Details coming soon",
-      viewCredential: "View credential",
-      items: ["Technical certification", "Specialized training", "Continuous learning"],
+      title: "Education",
+      education: [
+        {
+          period: "Oct 2023 – Expected Dec 2027",
+          title: "Computer Engineering",
+          icon: "uao",
+          status: "In progress",
+          school: "Universidad Autónoma de Occidente"
+        },
+        {
+          period: "Feb 2019 – Dec 2020",
+          title: "Computer Systems Assistant",
+          icon: "polisuperior",
+          status: "Completed",
+          school: "Institución Polisuperior"
+        }
+      ],
+      credentials: "Certifications",
+      view: "View credential",
+      original: "Open original certificate",
+      copy: "Copy ID",
+      copied: "ID copied",
+      manual: "Select and copy the ID manually.",
+      close: "Close",
+      id: "Credential ID",
     },
     experience: {
       label: "05 · Experience",
       title: "Professional experience",
       items: [
         {
-          period: "Present",
-          title: "Software Engineer · Full Stack Developer",
-          description: "Frontend, backend, system integrations, SaaS development, and cloud infrastructure.",
+          period: "Nov 2025 – Nov 2026",
+          title: "Full Stack Developer · TXEN",
+          description: "I built multi-tenant SaaS platforms for billing, receivables and payments. I integrated payment gateways and AI chatbots for WhatsApp, worked with Next.js, Node.js, FastAPI and PostgreSQL, and helped deploy services using AWS and SST v3."
         },
         {
-          period: "Continuous learning",
-          title: "Building digital products",
-          description: "Ongoing exploration of new tools, architecture patterns, and software engineering best practices.",
+          period: "Dec 2023 – Nov 2025",
+          title: "Frontend Developer · Trulab",
+          description: "I designed and built ELEVARA to help companies and funds track investments. I also built a business matchmaking platform with Firebase notifications and integrated WhatsApp so Tredi sellers could update their catalogs."
         },
-      ],
+        {
+          period: "Sep 2022 – Dec 2023",
+          title: "IT Assistant · Trulab",
+          description: "I automated travel expense requests with Google Apps Script and built an AppSheet app to track receipts and reimbursements. I also managed a WordPress training platform."
+        },
+        {
+          period: "Aug 2021 – Sep 2022",
+          title: "Administrative Assistant · Trulab"
+        },
+        {
+          period: "Sep 2020 – Mar 2021",
+          title: "Payroll Assistant · Proservis"
+        }
+      ]
     },
     contact: {
-      label: "06 · Contact",
-      titleBefore: "Have a project ",
-      titleEm: "in mind?",
-      lead: "Direct contact channels will be available soon.",
-      emailPending: "Email coming soon",
+      question: "Have a project or a role in mind?",
+      invitation: "Let’s talk.",
+      lead: "Tell me what you want to build or who you’re looking for to join your team.",
+      write: "Email me",
+      bio: "Full Stack Developer. I build SaaS platforms and integrate payments and messaging using React, Node.js and AWS.",
+      navigation: "Navigation",
+      contact: "Contact",
       backToTop: "Back to top",
-      formTitle: "Send me a message",
-      formSubtitle: "I usually reply within 24–48 h.",
-      formBadge: "Coming soon",
-      nameLabel: "Name",
-      emailLabel: "Email address",
-      topicGroupAria: "Project type",
-      topicLabel: "Project type",
-      topics: [
-        { value: "web", label: "Web / SaaS" },
-        { value: "api", label: "Backend & APIs" },
-        { value: "cloud", label: "Cloud" },
-        { value: "otro", label: "Other" },
-      ],
-      messageLabel: "Tell me about your project",
-      submitPending: "Form coming soon",
-      formStatus: "Form disabled until a submission destination is configured.",
-      footerLocation: "Cali, Colombia · Designed with intention.",
     },
   },
 } as const;

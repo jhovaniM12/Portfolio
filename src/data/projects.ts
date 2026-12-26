@@ -16,11 +16,11 @@ export type Project = {
   role?: LocalizedText;
   stack: string[];
   highlights?: Record<Locale, string[]>;
-  metrics?: { label: LocalizedText; value: LocalizedText }[];
+  primaryStack?: string[];
   links?: { demo?: string; repo?: string };
   image?: ImageMetadata;
-  featured?: boolean;
-  /** Hue (0-360) used for the fallback cover art when no image is set. */
+  intro?: LocalizedText;
+  /** Hue (0-360) for project accents. */
   hue: number;
 };
 
@@ -79,8 +79,12 @@ export const projects: Project[] = [
         "PDF and Excel report and document generation.",
       ],
     },
+    primaryStack: ["Next.js", "TypeScript", "PostgreSQL", "AWS Lambda"],
     image: demoDashboard,
-    featured: true,
+    intro: {
+      "es": "Las empresas gestionan afiliaciones, cartera y facturación en un solo lugar y generan los archivos PILA de cada liquidación.",
+      "en": "Companies manage enrollments, receivables and billing in one place and generate PILA files for each settlement."
+    },
     hue: 205,
   },
   {
@@ -138,9 +142,13 @@ export const projects: Project[] = [
         "Automated transaction confirmation via webhooks.",
       ],
     },
+    primaryStack: ["Python", "FastAPI", "WhatsApp Cloud API", "AWS Lambda"],
     image: chatbotGestion360,
-    featured: true,
-    hue: 200,
+    intro: {
+      "es": "Los afiliados consultan su saldo y reciben un enlace de pago en WhatsApp. El bot confirma la transacción automáticamente.",
+      "en": "Members check their balance and receive a payment link in WhatsApp. The bot confirms the transaction automatically."
+    },
+    hue: 164,
   },
   {
     slug: "pegaso",
@@ -200,9 +208,13 @@ export const projects: Project[] = [
         "Data synchronization with external systems.",
       ],
     },
+    primaryStack: ["Next.js 16", "TypeScript", "IndexedDB", "Service Workers"],
     image: pegasoImg,
-    featured: true,
-    hue: 215,
+    intro: {
+      "es": "Los jueces registran sus decisiones incluso sin conexión. Al recuperar la señal, la aplicación sincroniza las puntuaciones para consolidar los resultados.",
+      "en": "Judges record decisions even when offline. Once connectivity returns, the app syncs scores to calculate final results."
+    },
+    hue: 183,
   },
   {
     slug: "portfolio-3d",
@@ -217,7 +229,6 @@ export const projects: Project[] = [
     type: "personal",
     period: "2025",
     stack: ["TypeScript", "GSAP", "Astro"],
-    links: { demo: "#", repo: "#" },
     hue: 205,
   },
   {
@@ -233,7 +244,6 @@ export const projects: Project[] = [
     type: "personal",
     period: "2025",
     stack: ["Next.js", "Neon", "Tailwind CSS"],
-    links: { demo: "#", repo: "#" },
     hue: 175,
   },
   {
@@ -249,7 +259,10 @@ export const projects: Project[] = [
     type: "personal",
     period: "2024",
     stack: ["Node.js", "MongoDB", "Express"],
-    links: { repo: "#" },
     hue: 225,
   },
 ];
+
+export function projectUrl(project: Project, locale: Locale) {
+  return (locale === "es" ? "/proyectos/" : "/en/projects/") + project.slug + "/";
+}

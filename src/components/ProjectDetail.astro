@@ -1,0 +1,74 @@
+---
+import Starfield from "./Starfield.astro";
+import "../styles/global.css";
+import ProjectCover from "./ProjectCover.astro";
+import { projectUrl, type Project } from "../data/projects";
+import { getTranslations, type Locale } from "../i18n/translations";
+
+interface Props { project: Project; locale: Locale }
+const { project: p, locale } = Astro.props;
+const t = getTranslations(locale).projects;
+const other = locale === "es" ? "en" : "es";
+const home = locale === "es" ? "/#proyectos" : "/en/#proyectos";
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={p.summary[locale]} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="alternate" hreflang="es" href={projectUrl(p,"es")} />
+    <link rel="alternate" hreflang="en" href={projectUrl(p,"en")} />
+    <title>{p.title[locale]} · Jhovani Moreno</title>
+  </head>
+  <body>
+    <Starfield />
+    <main class="wrap" style={`--hue:${p.hue}`}>
+      <nav>
+        <a href={home}>← {t.back}</a>
+        <a href={projectUrl(p,other)} lang={other}>{other === "es" ? "Español" : "English"}</a>
+      </nav>
+      <div class="project-meta">
+        <span class="badge badge-empresa">{t.badges[p.type]}</span>
+        {p.period} · {p.role?.[locale]}
+      </div>
+      <h1>{p.title[locale]}</h1>
+      <p class="project-subtitle">{p.subtitle?.[locale]}</p>
+      <p class="summary">{p.summary[locale]}</p>
+      {p.image && <a class="capture" href={p.image.src} aria-label={t.enlarge}>
+        <ProjectCover project={p} locale={locale} detail />
+        <span>{t.enlarge} ↗</span>
+      </a>}
+      <div class="details">
+        <div>
+          <h2>{t.achievementsLabel}</h2>
+          <ul class="highlights">{p.highlights?.[locale].map(item => <li>{item}</li>)}</ul>
+        </div>
+        <div>
+          <h2>{t.tech}</h2>
+          <ul class="chips">{p.stack.map(s => <li>{s}</li>)}</ul>
+        </div>
+      </div>
+      <a href={home}>← {t.back}</a>
+    </main>
+  </body>
+</html>
+<style>
+  main.wrap{max-width:1050px;padding:32px 0 72px;color:var(--muted)}
+  nav{display:flex;justify-content:space-between;margin-bottom:64px}
+  a{color:var(--ice);font-size:14px}
+  a:hover{text-decoration:underline}
+  h1,h2{color:var(--white);text-wrap:balance}
+  h1{font-size:clamp(30px,6vw,74px);margin:20px 0;overflow-wrap:anywhere}
+  h2{font-size:26px;margin-bottom:22px}
+  .project-subtitle{font-size:clamp(18px,2vw,24px)}
+  .summary{max-width:80ch;margin:22px 0 36px;line-height:1.8}
+  .capture{display:block;position:relative;border-radius:18px;border:1px solid var(--line);overflow:hidden}
+  .capture :global(.cover){aspect-ratio:16/9}
+  .capture span{position:absolute;bottom:8px;right:8px;background:var(--navy);padding:5px 12px;border-radius:16px;font-size:12px}
+  .details{display:grid;grid-template-columns:2fr 1fr;gap:48px;margin:56px 0}
+  .highlights{list-style:disc;padding-left:18px;display:grid;gap:12px}
+  li::marker{color:var(--ice)}
+  @media(max-width:740px){.details{grid-template-columns:1fr;gap:30px}}
+</style>

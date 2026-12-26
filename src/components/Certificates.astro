@@ -1,16 +1,140 @@
 ---
-import { name } from "../data/site";
+import { credentials, name } from "../data/site";
 import { getTranslations, type Locale } from "../i18n/translations";
 
-interface Props {
-  locale: Locale;
-}
-
+interface Props { locale: Locale }
 const { locale } = Astro.props;
+const month = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" });
 const t = getTranslations(locale).certificates;
 ---
-<section class="alt-section" id="certificados"><div class="wrap">
-  <p class="section-label" data-reveal="up">{t.label}</p>
-  <h2 class="section-title" data-reveal="up">{t.title}</h2>
-  <div class="certificate-grid">{t.items.map((c, i) => <article class="certificate tilt" data-tilt-max="5" data-reveal="up" data-reveal-delay={i + 1}><div class="certificate-art"><span>JM</span><small>{t.credentialPrefix} 0{i + 1}</small></div><p>{name}</p><h3>{c}</h3><small>{t.soon}</small><a href="#contacto">{t.viewCredential} ↗</a></article>)}</div>
-</div></section>
+<section class="alt-section" id="certificados">
+  <div class="wrap">
+    <p class="section-label" data-reveal="up">{t.label}</p>
+    <h2 class="section-title" data-reveal="up">{t.title}<br /><em>{locale === "es" ? "y certificaciones." : "& certifications."}</em></h2>
+    <div class="education">
+      {t.education.map(item => (
+        <article data-reveal="up">
+          <div class="row">
+            <span class="school-logo">
+              <img src={`/icons/${item.icon}.png`} loading="lazy" alt="" />
+            </span>
+            <span class="status" class:list={{active:item.icon === "uao"}}>
+              <span aria-hidden="true">{item.icon === "uao" ? "●" : "✓"}</span> {item.status}
+            </span>
+          </div>
+          <h3>{item.title}</h3>
+          <p>{item.school}</p>
+          <div class="period">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h3"/>
+            </svg>
+            {item.period}
+          </div>
+        </article>
+      ))}
+    </div>
+    <h3 class="group-heading">{t.credentials}<span>{String(credentials.length).padStart(2,"0")}</span></h3>
+    <div class="cards">
+      {credentials.map((c,i) => {
+        const date = month.format(new Date(c.date + "-01"));
+        const logo = "/icons/" + (c.icon ?? c.issuer.toLowerCase() + ".svg");
+        return (
+          <credential-card data-issuer={c.issuer} data-reveal="up" data-reveal-delay={i % 3}>
+            <button type="button" class="tile" aria-haspopup="dialog">
+              <span class="brand"><img src={logo} alt="" width="28" height="28" loading="lazy" />{c.issuer}</span>
+              <span class="course">{c.title}</span>
+              <time datetime={c.date}>{date}</time>
+              <span class="action">{t.view}<span aria-hidden="true">→</span></span>
+            </button>
+            <dialog aria-labelledby={`credential-${i}`}>
+              <div class="row">
+                <span class="brand"><img src={logo} width="28" height="28" alt="" />{c.issuer}</span>
+                <form method="dialog"><button aria-label={t.close}>×</button></form>
+              </div>
+              <h4 id={`credential-${i}`}>{c.title}</h4>
+              {c.organization && <p>{c.organization}</p>}
+              <p>{name} · <time datetime={c.date}>{date}</time></p>
+              <p class="id-label">{t.id}</p>
+              <code>{c.id}</code>
+              <button class="button primary" type="button" data-copy data-success={t.copied} data-error={t.manual}>{t.copy}</button>
+              <span role="status"></span>
+              {c.url && <a class="action" href={c.url} target="_blank" rel="noopener noreferrer">{t.original}<span aria-hidden="true">↗</span></a>}
+            </dialog>
+          </credential-card>
+        );
+      })}
+    </div>
+  </div>
+</section>
+<script>
+  class CredentialCard extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector("dialog")!;
+      const status = dialog.querySelector<HTMLElement>('[role="status"]')!;
+      const copy = dialog.querySelector<HTMLButtonElement>("[data-copy]")!;
+      this.querySelector<HTMLButtonElement>(".tile")!.onclick = () => {
+        status.textContent = "";
+        dialog.showModal();
+      };
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(dialog.querySelector("code")!.textContent!);
+          status.textContent = copy.dataset.success!;
+        } catch {
+          status.textContent = copy.dataset.error!;
+        }
+      };
+    }
+  }
+  customElements.define("credential-card", CredentialCard);
+</script>
+<style>
+  .education { display:grid; gap:20px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .education { margin-bottom:52px }
+  article,.tile,dialog {
+    border:1px solid #9bd0e524; border-radius:20px; padding:clamp(22px,2.2vw,32px);
+    background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent,var(--ice)) 10%,transparent),transparent 65%),#0c1a2bea;
+    color:var(--white);
+  }
+  .row,.action,.period,.brand { display:flex; align-items:center; gap:10px }
+  .row,.action { justify-content:space-between }
+  .school-logo {
+    display:grid; place-items:center; width:92px; height:64px;
+    background:white; border:1px solid #dceaf4; border-radius:14px;
+    box-shadow:0 3px 10px #0002;
+  }
+  .school-logo img { width:100%; height:46px; object-fit:contain }
+  .status,.group-heading span { padding:4px 12px; border-radius:24px; font:600 12px/1.6 Inter,sans-serif; letter-spacing:0; background:#9bd0e515; color:var(--ice) }
+  .active { background:#78eab512; color:#89e4bc }
+  .active span { font-size:10px; text-shadow:0 0 9px #78eab5 }
+  article h3,dialog h4 { margin:22px 0 7px; font:600 clamp(22px,2vw,27px)/1.18 'Space Grotesk',sans-serif; letter-spacing:-.035em }
+  article p,dialog p,time { color:var(--muted); font-size:14px }
+  .period { color:var(--ice); margin-top:22px; font-size:13px }
+  .cards { display:flex; flex-wrap:wrap; justify-content:center; gap:20px }
+  credential-card { display:block; flex:0 0 calc((100% - 40px) / 3); min-width:0 }
+  [data-issuer="Udemy"] { --accent:#bd8bff }
+  [data-issuer="CEL"] { --accent:#75c7ff }
+  [data-issuer="Google"] { --accent:#76acff }
+  [data-issuer="Platzi"] { --accent:#98ca3f }
+  .tile { display:flex; flex-direction:column; width:100%; height:100%; text-align:left; cursor:pointer; transition:translate .3s,border-color .3s,box-shadow .3s }
+  .tile:is(:hover,:focus-visible) { border-color:var(--accent); box-shadow:0 12px 35px color-mix(in srgb,var(--accent) 10%,transparent) }
+  .brand { font-size:15px; font-weight:600 }
+  .course { font:600 20px/1.28 'Space Grotesk',sans-serif; letter-spacing:-.025em; margin:22px 0 14px; text-wrap:pretty }
+  .tile time { margin-top:auto; font-size:13px }
+  .action { margin-top:20px; padding-top:14px; border-top:1px solid var(--line); color:var(--ice); font-size:13px; font-weight:600 }
+  .action span { font-size:20px; line-height:1; transition:transform .3s }
+  dialog { margin:auto; width:min(500px,92vw); background-color:var(--deep); box-shadow:0 25px 100px #0009 }
+  dialog::backdrop { background:#020912c9; backdrop-filter:blur(6px) }
+  form button { cursor:pointer; width:40px; height:40px; border-radius:50%; background:var(--surface-2); font-size:24px }
+  .id-label { margin-top:24px; color:var(--ice) }
+  code { display:block; margin:6px 0 22px; overflow-wrap:anywhere; font-size:14px; user-select:all }
+  [role="status"] { margin-left:10px; font-size:13px }
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){
+    .tile:hover { translate:0 -5px }
+    .tile:hover .action span { transform:translateX(4px) }
+    dialog[open] { animation:appear .22s ease-out }
+    @keyframes appear { from { opacity:0; transform:translateY(10px) } }
+  }
+  @media(max-width:960px){ credential-card { flex-basis:calc((100% - 20px) / 2) } }
+  @media(max-width:680px){ .education { grid-template-columns:1fr } credential-card { flex-basis:100% } }
+</style>

@@ -1,0 +1,11 @@
+---
+import ProjectDetail from "../../components/ProjectDetail.astro";
+import { projects } from "../../data/projects";
+
+export function getStaticPaths() {
+  return projects.filter(p => p.type === "empresa").map(project => ({
+    params: { slug: project.slug }, props: { project },
+  }));
+}
+---
+<ProjectDetail locale="es" project={Astro.props.project} />

@@ -1,0 +1,69 @@
+<portfolio-stars aria-hidden="true">
+  <canvas></canvas>
+</portfolio-stars>
+
+<style>
+  portfolio-stars { position:fixed; inset:0; z-index:-1; pointer-events:none }
+  canvas { display:block; width:100%; height:100% }
+</style>
+
+<script>
+  class PortfolioStars extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas");
+      const ctx = canvas?.getContext("2d");
+      if (!canvas || !ctx) return;
+
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let reduced = motion.matches;
+      let w = 0, h = 0, raf = 0;
+      type Star = { x: number; y: number; r: number; a: number; s: number; p: number };
+      let list: Star[] = [];
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.clientWidth; h = canvas.clientHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.round(Math.min(120, (w * h) / 14000));
+        list = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.3, a: Math.random() * 0.6 + 0.2, s: Math.random() * 0.02 + 0.005, p: Math.random() * 6.28 }));
+      };
+      const draw = (t: number) => {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of list) {
+          const tw = reduced ? 1 : 0.55 + 0.45 * Math.sin(t * s.s + s.p);
+          ctx.globalAlpha = s.a * tw;
+          ctx.fillStyle = "#cfe8f3";
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+          if (!reduced) { s.y -= s.s * 3; if (s.y < -2) { s.y = h + 2; s.x = Math.random() * w; } }
+        }
+        if (!reduced) raf = requestAnimationFrame(draw);
+      };
+      const refresh = () => {
+        cancelAnimationFrame(raf);
+        reduced = motion.matches;
+        if (!document.hidden) draw(performance.now());
+      };
+      const observer = new ResizeObserver(() => {
+        resize();
+        refresh();
+      });
+      observer.observe(canvas);
+      motion.addEventListener("change", refresh, { signal });
+      document.addEventListener("visibilitychange", refresh, { signal });
+      signal.addEventListener("abort", () => {
+        observer.disconnect();
+        cancelAnimationFrame(raf);
+      });
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+
+  customElements.define("portfolio-stars", PortfolioStars);
+</script>
