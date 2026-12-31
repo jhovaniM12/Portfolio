@@ -3,7 +3,7 @@ import ProjectDetail from "../../../components/ProjectDetail.astro";
 import { projects } from "../../../data/projects";
 
 export function getStaticPaths() {
-  return projects.filter(p => p.type === "empresa").map(project => ({
+  return projects.filter(p => p.type === "empresa" || Boolean(p.highlights)).map(project => ({
     params: { slug: project.slug }, props: { project },
   }));
 }

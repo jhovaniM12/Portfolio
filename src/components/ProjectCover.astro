@@ -40,7 +40,8 @@ const { project: p, locale, detail } = Astro.props;
   }
   img,svg { grid-area:1/1; width:100%; transition:transform .6s var(--ease) }
   img { mix-blend-mode:lighten }
-  [data-project="gestion360pro"] img {
+  [data-project="gestion360pro"] img,
+  [data-project="sillon"] img {
     width:90%;
     border-radius:9px;
     box-shadow:0 15px 36px #0005;

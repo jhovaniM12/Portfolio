@@ -1,7 +1,11 @@
 ---
+import { Image } from "astro:assets";
 import Starfield from "./Starfield.astro";
 import "../styles/global.css";
 import ProjectCover from "./ProjectCover.astro";
+import ProjectArchitecture from "./ProjectArchitecture.astro";
+import ProjectDemoTour from "./ProjectDemoTour.astro";
+import { techIcon } from "../data/tech-icons";
 import { projectUrl, type Project } from "../data/projects";
 import { getTranslations, type Locale } from "../i18n/translations";
 
@@ -30,16 +34,96 @@ const home = locale === "es" ? "/#proyectos" : "/en/#proyectos";
         <a href={projectUrl(p,other)} lang={other}>{other === "es" ? "Español" : "English"}</a>
       </nav>
       <div class="project-meta">
-        <span class="badge badge-empresa">{t.badges[p.type]}</span>
+        <span class={`badge badge-${p.type}`}>{t.badges[p.type]}</span>
         {p.period} · {p.role?.[locale]}
       </div>
       <h1>{p.title[locale]}</h1>
       <p class="project-subtitle">{p.subtitle?.[locale]}</p>
       <p class="summary">{p.summary[locale]}</p>
-      {p.image && <a class="capture" href={p.image.src} aria-label={t.enlarge}>
-        <ProjectCover project={p} locale={locale} detail />
-        <span>{t.enlarge} ↗</span>
-      </a>}
+
+      {p.links && (
+        <div class="detail-links">
+          {p.links.demo && (
+            <a class="detail-btn primary" href={p.links.demo} target="_blank" rel="noopener noreferrer">
+              {t.demo} ↗
+            </a>
+          )}
+          {p.links.publicBooking && (
+            <a class="detail-btn" href={p.links.publicBooking} target="_blank" rel="noopener noreferrer">
+              {t.publicBooking} ↗
+            </a>
+          )}
+          {p.links.repo && (
+            <a class="detail-btn" href={p.links.repo} target="_blank" rel="noopener noreferrer">
+              {t.code} ↗
+            </a>
+          )}
+        </div>
+      )}
+
+      {p.demoSlides && p.demoSlides.length > 0 ? (
+        <section class="section-block">
+          <h2 class="section-heading">{t.tourLabel}</h2>
+          <ProjectDemoTour slides={p.demoSlides} locale={locale} />
+        </section>
+      ) : (
+        <>
+          {p.image && (
+            <a class="capture" href={p.image.src} target="_blank" rel="noopener noreferrer" aria-label={t.enlarge}>
+              <ProjectCover project={p} locale={locale} detail />
+              <span>{t.enlarge} ↗</span>
+            </a>
+          )}
+          {p.gallery && p.gallery.length > 0 && (
+            <div class="gallery">
+              {p.gallery.map(item => (
+                <figure class="gallery-item">
+                  <a class="capture" href={item.image.src} target="_blank" rel="noopener noreferrer" aria-label={item.caption[locale]}>
+                    <Image src={item.image} alt={item.caption[locale]} widths={[640, 1200]} sizes="(max-width: 740px) 100vw, 500px" />
+                    <span>{t.enlarge} ↗</span>
+                  </a>
+                  <figcaption>{item.caption[locale]}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {p.story && (
+        <section class="story-grid">
+          <article class="story-card">
+            <h2>{t.challengeLabel}</h2>
+            <p>{p.story.challenge[locale]}</p>
+          </article>
+          <article class="story-card">
+            <h2>{t.architectureLabel}</h2>
+            <p>{p.story.architecture[locale]}</p>
+          </article>
+        </section>
+      )}
+
+      {p.hasArchitectureDiagram && (
+        <section class="section-block">
+          <h2 class="section-heading">{t.diagramLabel}</h2>
+          <ProjectArchitecture locale={locale} />
+        </section>
+      )}
+
+      {p.story?.decisions && (
+        <section class="section-block">
+          <h2 class="section-heading">{t.decisionsLabel}</h2>
+          <ul class="decisions-grid">
+            {p.story.decisions[locale].map((decision, i) => (
+              <li>
+                <span class="decision-num">0{i + 1}</span>
+                <span>{decision}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div class="details">
         <div>
           <h2>{t.achievementsLabel}</h2>
@@ -47,7 +131,10 @@ const home = locale === "es" ? "/#proyectos" : "/en/#proyectos";
         </div>
         <div>
           <h2>{t.tech}</h2>
-          <ul class="chips">{p.stack.map(s => <li>{s}</li>)}</ul>
+          <ul class="chips tech-chips">{p.stack.map(s => {
+            const icon = techIcon(s);
+            return <li>{icon && <img src={icon} alt="" aria-hidden="true" width="16" height="16" loading="lazy" onerror="this.remove()" />}{s}</li>;
+          })}</ul>
         </div>
       </div>
       <a href={home}>← {t.back}</a>
@@ -55,20 +142,37 @@ const home = locale === "es" ? "/#proyectos" : "/en/#proyectos";
   </body>
 </html>
 <style>
-  main.wrap{max-width:1050px;padding:32px 0 72px;color:var(--muted)}
-  nav{display:flex;justify-content:space-between;margin-bottom:64px}
+  main.wrap{max-width:1050px;padding:20px 0 56px;color:var(--muted)}
+  nav{display:flex;justify-content:space-between;margin-bottom:24px}
   a{color:var(--ice);font-size:14px}
   a:hover{text-decoration:underline}
   h1,h2{color:var(--white);text-wrap:balance}
-  h1{font-size:clamp(30px,6vw,74px);margin:20px 0;overflow-wrap:anywhere}
-  h2{font-size:26px;margin-bottom:22px}
-  .project-subtitle{font-size:clamp(18px,2vw,24px)}
-  .summary{max-width:80ch;margin:22px 0 36px;line-height:1.8}
+  h1{font-size:clamp(30px,5.2vw,60px);margin:10px 0 6px;overflow-wrap:anywhere}
+  h2{font-size:22px;margin-bottom:14px}
+  .project-subtitle{font-size:clamp(16px,1.8vw,21px);margin:0}
+  .summary{max-width:80ch;margin:14px 0 20px;line-height:1.7}
+  .detail-links{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  .detail-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--white);font-size:13.5px;font-weight:500;text-decoration:none;transition:background .2s,border-color .2s}
+  .detail-btn:hover{text-decoration:none;border-color:var(--ice);background:rgba(255,255,255,.09)}
+  .detail-btn.primary{background:var(--ice);color:var(--navy);border-color:var(--ice);font-weight:600}
+  .detail-btn.primary:hover{filter:brightness(1.06)}
+  .section-block{margin:28px 0;padding:0}
+  .section-heading{font-size:22px;margin-bottom:14px}
+  .story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0;padding:0}
+  .story-card{padding:22px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,#102138,#0a1626)}
+  .story-card p{margin:0;line-height:1.7;font-size:14.5px}
+  .decisions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none}
+  .decisions-grid li{display:flex;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(13,27,46,.65);line-height:1.55;font-size:14px}
+  .decision-num{font-size:12px;font-weight:700;color:var(--ice);letter-spacing:.08em;padding-top:2px;flex-shrink:0}
   .capture{display:block;position:relative;border-radius:18px;border:1px solid var(--line);overflow:hidden}
   .capture :global(.cover){aspect-ratio:16/9}
   .capture span{position:absolute;bottom:8px;right:8px;background:var(--navy);padding:5px 12px;border-radius:16px;font-size:12px}
-  .details{display:grid;grid-template-columns:2fr 1fr;gap:48px;margin:56px 0}
-  .highlights{list-style:disc;padding-left:18px;display:grid;gap:12px}
+  .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+  .gallery-item{margin:0;display:flex;flex-direction:column;gap:8px}
+  .gallery-item img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+  .gallery-item figcaption{font-size:13px;color:var(--muted);line-height:1.5}
+  .details{display:grid;grid-template-columns:2fr 1fr;gap:36px;margin:34px 0}
+  .highlights{list-style:disc;padding-left:18px;display:grid;gap:10px}
   li::marker{color:var(--ice)}
-  @media(max-width:740px){.details{grid-template-columns:1fr;gap:30px}}
+  @media(max-width:740px){.details,.story-grid,.decisions-grid,.gallery{grid-template-columns:1fr;gap:16px}}
 </style>

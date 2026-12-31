@@ -1,5 +1,6 @@
 ---
 import ProjectCover from "./ProjectCover.astro";
+import { techIcon } from "../data/tech-icons";
 import { projects, projectUrl } from "../data/projects";
 import { getTranslations, type Locale } from "../i18n/translations";
 
@@ -33,15 +34,18 @@ const t = getTranslations(locale).projects;
               <h4>{p.title[locale]}</h4>
               {p.subtitle && <p class="project-subtitle">{p.subtitle[locale]}</p>}
               <p>{(p.intro ?? p.summary)[locale]}</p>
-              <ul class="chips">{(p.primaryStack ?? p.stack.slice(0, 4)).map(s => <li>{s}</li>)}</ul>
-              {type === "empresa" && (
+              <ul class="chips">{(p.primaryStack ?? p.stack.slice(0, 4)).map(s => {
+                const icon = techIcon(s);
+                return <li>{icon && <img src={icon} alt="" aria-hidden="true" width="14" height="14" loading="lazy" onerror="this.remove()" />}{s}</li>;
+              })}</ul>
+              {(type === "empresa" || Boolean(p.highlights)) && (
                 <a class="case-link" data-astro-reload href={projectUrl(p, locale)} aria-label={`${t.view} · ${p.title[locale]}`}>
                   {t.view} <span aria-hidden="true">↗</span>
                 </a>
               )}
               {p.links && <div class="project-links">
-                {p.links.demo && <a href={p.links.demo}>{t.demo} ↗</a>}
-                {p.links.repo && <a href={p.links.repo}>{t.code} ↗</a>}
+                {p.links.demo && <a href={p.links.demo} target="_blank" rel="noopener noreferrer">{t.demo} ↗</a>}
+                {p.links.repo && <a href={p.links.repo} target="_blank" rel="noopener noreferrer">{t.code} ↗</a>}
               </div>}
             </div>
           </article>

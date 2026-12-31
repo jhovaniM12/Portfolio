@@ -157,7 +157,7 @@ h2{font-size:clamp(36px,5.2vw,64px)}
 .group-heading{display:flex;align-items:center;gap:20px;font-size:clamp(21px,2vw,28px);margin-bottom:25px}
 .group-heading:after{content:"";flex:1;height:1px;background:var(--line)}
 .project-grid{display:grid;gap:24px}
-[data-type="personal"] .project-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+[data-type="personal"] .project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .project-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#102138,#0a1626);transition:border-color .3s,box-shadow .3s}
 .project-card:is(:hover,:focus-within){border-color:hsl(var(--hue) 70% 72% / .6);box-shadow:0 12px 42px hsl(var(--hue) 70% 40% / .12)}
 .project-body{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:clamp(22px,3vw,44px);color:var(--muted);font-size:15px}
@@ -183,8 +183,9 @@ h2{font-size:clamp(36px,5.2vw,64px)}
 .badge-empresa{background:#9bd0e522;color:var(--ice)}
 .badge-personal{background:#8be0b524;color:#8be0b5}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:auto 0 0;padding:6px 0 0;list-style:none}
-.chips li{padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:#9bd0e50d;color:#c4d2df;font-size:11.5px}
-.project-links{display:flex;gap:18px;margin-top:6px;font-size:13px;color:var(--ice)}
+.chips li{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;border:1px solid var(--line);border-radius:999px;background:#9bd0e50d;color:#c4d2df;font-size:12px}
+.chips li img{display:block;width:15px;height:15px;object-fit:contain;flex-shrink:0}
+.project-links{position:relative;z-index:2;display:flex;gap:18px;margin-top:6px;font-size:13px;color:var(--ice)}
 .project-links a{transition:letter-spacing .25s}
 .project-links a:hover{letter-spacing:.03em}
 
